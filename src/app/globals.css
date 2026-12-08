@@ -146,3 +146,14 @@ ul.draftlist li {
   .field.checkbox { padding-top: 0; }
   button.primary { width: 100%; }
 }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.statgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 18px; }
+.statcard { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.statcard .label { font-size: 13px; font-weight: 700; color: var(--muted); }
+.statcard .value { font-size: 24px; font-weight: 800; margin-top: 4px; }
+table.data { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+table.data th, table.data td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ok { color: var(--accent); font-weight: 700; }
+.bad { color: #b3261e; font-weight: 700; }

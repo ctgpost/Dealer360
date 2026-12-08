@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const links = [
   { href: "/", label: "Dashboard" },
   { href: "/pos", label: "POS বিক্রয়" },
+  { href: "/sales", label: "বিক্রয় তালিকা" },
   { href: "/entry", label: "Entry / Master" },
   { href: "/inventory", label: "Inventory (IMEI)" },
 ];

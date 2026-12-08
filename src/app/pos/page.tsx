@@ -1,47 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  calculateProfit,
-  splitDiscount,
-  type CommissionState,
-} from "@/lib/profit";
+import Link from "next/link";
+import DraftNotice, { breakdownLabels } from "@/components/DraftNotice";
+import { calculateProfit, splitDiscount } from "@/lib/profit";
 import { parseTakaToPaisa, formatPaisa, isValidImei } from "@/lib/money";
-import { useDraftList, newDraftId } from "@/lib/drafts";
-
-type CommissionChoice = "none" | CommissionState;
-
-interface PosDraft {
-  id: string;
-  createdAt: string;
-  imei: string;
-  brandModel: string;
-  branch: string;
-  channel: string;
-  customer: string;
-  sr: string;
-  netPricePaisa: number;
-  profitPaisa: number;
-  status: string;
-}
-
-const breakdownLabels: Record<string, string> = {
-  netCustomerPricePaisa: "নেট বিক্রয়মূল্য (ডিসকাউন্টের পর)",
-  purchaseCostPaisa: "ক্রয়মূল্য",
-  eligibleImeiCommissionPaisa: "IMEI কমিশন (eligible)",
-  approvedBrandContributionPaisa: "ব্র্যান্ড contribution (অনুমোদিত)",
-  partnerCommissionPaisa: "পার্টনার কমিশন",
-  allocatedTargetIncentivePaisa: "টার্গেট ইনসেনটিভ",
-  srCommissionPaisa: "SR কমিশন",
-  giftCostPaisa: "Gift খরচ",
-  otherDirectCostsPaisa: "অন্যান্য সরাসরি খরচ",
-};
+import { useDealerStore } from "@/lib/useStore";
+import { newDraftId, str, type CommissionChoice, type SaleDraft } from "@/lib/store";
 
 export default function PosPage() {
-  const drafts = useDraftList<PosDraft>("dealer360.posDrafts");
+  const { state, add, remove } = useDealerStore();
   const [form, setForm] = useState({
     imei: "", brand: "", model: "", branch: "", channel: "",
-    customer: "", sr: "", purchaseCost: "", netPrice: "",
+    customer: "", retailer: "", sr: "", purchaseCost: "", netPrice: "",
     totalDiscount: "", brandShare: "", commissionAmount: "",
     partnerCommission: "", srCommission: "", giftCost: "", otherCosts: "",
   });
@@ -50,17 +21,28 @@ export default function PosPage() {
   const [errors, setErrors] = useState<string[]>([]);
   const [savedNote, setSavedNote] = useState("");
 
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm({ ...form, [key]: e.target.value });
+  const set = (key: keyof typeof form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setForm({ ...form, [key]: e.target.value });
+
+  const masterOptions = {
+    brand: state.brands.map((b) => str(b, "name")).filter(Boolean),
+    model: state.products.map((p) => str(p, "model")).filter(Boolean),
+    branch: state.branches.map((b) => str(b, "name")).filter(Boolean),
+    channel: state.channels.map((c) => str(c, "name")).filter(Boolean),
+    sr: state.srs.map((s) => str(s, "name")).filter(Boolean),
+    retailer: state.retailers.map((r) => str(r, "shop")).filter(Boolean),
+  };
 
   const preview = useMemo(() => {
     try {
       const netPrice = parseTakaToPaisa(form.netPrice);
       const purchase = parseTakaToPaisa(form.purchaseCost);
       if (netPrice === null || purchase === null) return null;
-      const totalDiscount = parseTakaToPaisa(form.totalDiscount) ?? 0;
-      const brandShare = parseTakaToPaisa(form.brandShare) ?? 0;
-      const split = splitDiscount(totalDiscount, brandShare);
+      const split = splitDiscount(
+        parseTakaToPaisa(form.totalDiscount) ?? 0,
+        parseTakaToPaisa(form.brandShare) ?? 0,
+      );
       const commissionAmount = parseTakaToPaisa(form.commissionAmount);
       const result = calculateProfit({
         netCustomerPricePaisa: netPrice,
@@ -74,7 +56,7 @@ export default function PosPage() {
         giftCostPaisa: parseTakaToPaisa(form.giftCost) ?? 0,
         otherDirectCostsPaisa: parseTakaToPaisa(form.otherCosts) ?? 0,
       });
-      return { result, split, netPrice };
+      return { result, split, netPrice, purchase, commissionAmount };
     } catch {
       return null;
     }
@@ -84,6 +66,8 @@ export default function PosPage() {
     const errs: string[] = [];
     if (!form.imei.trim()) errs.push("IMEI আবশ্যক");
     else if (!isValidImei(form.imei)) errs.push("IMEI সঠিক নয় — ১৫ অঙ্কের বৈধ IMEI দিন");
+    if (state.sales.some((s) => s.imei === form.imei.trim() && !s.returned))
+      errs.push("এই IMEI-তে ইতিমধ্যে একটি খসড়া বিক্রয় আছে");
     if (!form.brand.trim()) errs.push("ব্র্যান্ড আবশ্যক");
     if (!form.model.trim()) errs.push("মডেল আবশ্যক");
     if (!form.branch.trim()) errs.push("ব্রাঞ্চ আবশ্যক");
@@ -116,19 +100,34 @@ export default function PosPage() {
     setErrors(errs);
     setSavedNote("");
     if (errs.length > 0 || !preview) return;
-    drafts.add({
+    const sale: SaleDraft = {
       id: newDraftId(),
       createdAt: new Date().toISOString(),
       imei: form.imei.trim(),
-      brandModel: `${form.brand.trim()} ${form.model.trim()}`,
+      brand: form.brand.trim(),
+      model: form.model.trim(),
       branch: form.branch.trim(),
       channel: form.channel.trim(),
       customer: form.customer.trim(),
+      retailer: form.retailer.trim(),
       sr: form.sr.trim(),
+      purchaseCostPaisa: preview.purchase,
       netPricePaisa: preview.netPrice,
+      totalDiscountPaisa: parseTakaToPaisa(form.totalDiscount) ?? 0,
+      brandSharePaisa: preview.split.brandPaisa,
+      brandApproved,
+      commissionChoice,
+      commissionPaisa: commissionChoice === "none" ? null : preview.commissionAmount,
+      partnerCommissionPaisa: parseTakaToPaisa(form.partnerCommission) ?? 0,
+      srCommissionPaisa: parseTakaToPaisa(form.srCommission) ?? 0,
+      giftCostPaisa: parseTakaToPaisa(form.giftCost) ?? 0,
+      otherCostsPaisa: parseTakaToPaisa(form.otherCosts) ?? 0,
       profitPaisa: preview.result.accruedNetProfitPaisa,
+      pendingCommissionPaisa: preview.result.pendingCommissionPaisa,
       status: preview.result.status === "pending_commission" ? "Pending Commission" : "সম্পূর্ণ হিসাব",
-    });
+      breakdownJson: JSON.stringify(preview.result.breakdown),
+    };
+    add("sales", sale);
     setSavedNote("খসড়া এই ব্রাউজারে সংরক্ষিত হয়েছে। এটি database-এ পোস্ট করা বিক্রয় নয়।");
   }
 
@@ -139,28 +138,51 @@ export default function PosPage() {
     </label>
   );
 
+  const masterField = (
+    label: string,
+    key: "brand" | "model" | "branch" | "channel" | "sr" | "retailer",
+    entryHint: string,
+  ) => {
+    const opts = masterOptions[key];
+    return (
+      <label className="field">
+        <span>{label}</span>
+        {opts.length > 0 ? (
+          <select value={form[key]} onChange={set(key)}>
+            <option value="">বেছে নিন</option>
+            {opts.map((o) => <option key={o} value={o}>{o}</option>)}
+          </select>
+        ) : (
+          <>
+            <input value={form[key]} onChange={set(key)} />
+            <span className="hint">
+              মাস্টার তালিকা ফাঁকা — <Link href="/entry">{entryHint}</Link> যোগ করলে dropdown আসবে, আপাতত লিখে দিন।
+            </span>
+          </>
+        )}
+      </label>
+    );
+  };
+
   return (
     <main>
       <header className="hero">
         <span className="badge">POS — খসড়া মোড</span>
         <h1>POS বিক্রয়</h1>
-        <div className="notice">
-          Supabase এখনো সংযুক্ত নয়। এখানে যা সংরক্ষণ করবেন তা শুধু এই ব্রাউজারে
-          <strong> খসড়া (draft)</strong> হিসেবে থাকবে — এটি database-এ সংরক্ষিত
-          বা পোস্ট করা বিক্রয় নয়, স্টকও কমবে না।
-        </div>
+        <DraftNotice />
       </header>
 
       <section className="panel">
         <h2>ফোন ও বিক্রয়ের তথ্য</h2>
         <div className="formgrid">
           {field("IMEI *", "imei", { inputMode: "numeric", placeholder: "১৫ অঙ্কের IMEI" })}
-          {field("ব্র্যান্ড *", "brand")}
-          {field("মডেল *", "model")}
-          {field("ব্রাঞ্চ *", "branch")}
-          {field("বিক্রয় চ্যানেল *", "channel", { placeholder: "নিজের শোরুম / রিটেইলার / অনলাইন" })}
-          {field("কাস্টমার / রিটেইলার", "customer")}
-          {field("SR", "sr")}
+          {masterField("ব্র্যান্ড *", "brand", "Entry পেজে ব্র্যান্ড")}
+          {masterField("মডেল *", "model", "Entry পেজে মডেল")}
+          {masterField("ব্রাঞ্চ *", "branch", "Entry পেজে ব্রাঞ্চ")}
+          {masterField("বিক্রয় চ্যানেল *", "channel", "Entry পেজে চ্যানেল")}
+          {field("কাস্টমার", "customer")}
+          {masterField("রিটেইলার", "retailer", "SR/Retailer পেজে রিটেইলার")}
+          {masterField("SR", "sr", "SR/Retailer পেজে SR")}
         </div>
       </section>
 
@@ -231,7 +253,6 @@ export default function PosPage() {
         ) : (
           <p className="hint">ক্রয়মূল্য ও নেট বিক্রয়মূল্য দিলেই লাভের হিসাব এখানে দেখা যাবে।</p>
         )}
-
         {errors.length > 0 && (
           <div className="errors" role="alert">
             {errors.map((e) => <p key={e}>• {e}</p>)}
@@ -242,28 +263,27 @@ export default function PosPage() {
       </section>
 
       <section className="panel">
-        <h2>সংরক্ষিত খসড়া ({drafts.items.length})</h2>
-        {drafts.items.length === 0 ? (
+        <h2>সাম্প্রতিক খসড়া বিক্রয় ({state.sales.length})</h2>
+        {state.sales.length === 0 ? (
           <p className="hint">এখনো কোনো খসড়া নেই।</p>
         ) : (
-          <ul className="draftlist">
-            {drafts.items.map((d) => (
-              <li key={d.id}>
-                <div>
-                  <strong>{d.brandModel}</strong> · IMEI {d.imei}
-                  <br />
-                  <span className="hint">
-                    {d.branch} · {d.channel}
-                    {d.customer && ` · ${d.customer}`}
-                    {d.sr && ` · SR: ${d.sr}`} · {d.status}
-                  </span>
-                  <br />
-                  বিক্রয় {formatPaisa(d.netPricePaisa)} · লাভ {formatPaisa(d.profitPaisa)}
-                </div>
-                <button className="ghost" onClick={() => drafts.remove(d.id)}>খসড়া মুছুন</button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="draftlist">
+              {state.sales.slice(0, 5).map((d) => (
+                <li key={d.id}>
+                  <div>
+                    <strong>{d.brand} {d.model}</strong> · IMEI {d.imei}
+                    <br />
+                    <span className="hint">{d.branch} · {d.channel} · {d.status}</span>
+                    <br />
+                    বিক্রয় {formatPaisa(d.netPricePaisa)} · লাভ {formatPaisa(d.profitPaisa)}
+                  </div>
+                  <button className="ghost" onClick={() => remove("sales", d.id)}>খসড়া মুছুন</button>
+                </li>
+              ))}
+            </ul>
+            <p className="hint"><Link href="/sales">সব খসড়া বিক্রয় দেখুন</Link></p>
+          </>
         )}
       </section>
     </main>

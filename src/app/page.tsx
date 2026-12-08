@@ -1,4 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useDealerStore } from "@/lib/useStore";
+import { dashboardStats } from "@/lib/domain";
+import { formatPaisa } from "@/lib/money";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 
 const modules: { name: string; detail: string; release: string; done?: boolean }[] = [
@@ -15,6 +20,17 @@ const modules: { name: string; detail: string; release: string; done?: boolean }
 ];
 
 export default function HomePage() {
+  const { state, loaded } = useDealerStore();
+  const today = new Date().toISOString().slice(0, 10);
+  const stats = dashboardStats(state, today);
+  const cards = [
+    { label: "আজকের খসড়া বিক্রয়", value: formatPaisa(stats.todaySalesPaisa) },
+    { label: "আজকের unit (খসড়া)", value: String(stats.todayUnits) },
+    { label: "আজকের accrued লাভ (খসড়া)", value: formatPaisa(stats.todayProfitPaisa) },
+    { label: "মোট খসড়া বিক্রয়", value: formatPaisa(stats.totalSalesPaisa) },
+    { label: "মোট accrued লাভ (খসড়া)", value: formatPaisa(stats.totalProfitPaisa) },
+    { label: "Pending Commission", value: `${stats.pendingCount}টি · জানা ${formatPaisa(stats.pendingKnownPaisa)}` },
+  ];
   return (
     <main>
       <header className="hero">
@@ -36,10 +52,24 @@ export default function HomePage() {
         </div>
         <div className="quicklinks">
           <Link href="/pos">POS বিক্রয় খুলুন</Link>
+          <Link href="/sales" className="secondary">বিক্রয় তালিকা</Link>
           <Link href="/entry" className="secondary">Entry / Master</Link>
           <Link href="/inventory" className="secondary">Inventory (IMEI)</Link>
         </div>
       </header>
+
+      <section>
+        <h2>খসড়া ডেটার সারাংশ {loaded ? "" : "(লোড হচ্ছে…)"}</h2>
+        <p className="hint">নিচের সংখ্যাগুলো শুধু এই ব্রাউজারের খসড়া বিক্রয় থেকে হিসাব করা — আসল ব্যবসায়িক হিসাব নয়।</p>
+        <div className="statgrid">
+          {cards.map((c) => (
+            <article className="statcard" key={c.label}>
+              <div className="label">{c.label}</div>
+              <div className="value">{c.value}</div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section>
         <h2>মূল মডিউল ও অবস্থা</h2>
