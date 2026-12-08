@@ -13,7 +13,7 @@ const modules: { name: string; detail: string; release: string; done?: boolean }
   { name: "Offers ও Discount Split", detail: "ব্র্যান্ড ও ডিলারের খরচ ভাগ, stacking নিয়ম", release: "Release 1", done: true },
   { name: "Sales POS ও Profit Snapshot", detail: "Manual বিক্রয়মূল্য, automatic কমিশন ও লাভ", release: "Release 1", done: true },
   { name: "লাভের হিসাব (Core Library)", detail: "Integer paisa হিসাব, Pending Commission, আর্থিক test সহ", release: "Release 1", done: true },
-  { name: "SR ও Retailer", detail: "ব্র্যান্ড/মডেলভিত্তিক SR কমিশন, রিটেইলার মার্জিনের দুই পদ্ধতি", release: "Release 2" },
+  { name: "SR ও Retailer", detail: "ব্র্যান্ড/মডেলভিত্তিক SR কমিশন, রিটেইলার মার্জিনের দুই পদ্ধতি", release: "Release 2", done: true },
   { name: "Target Incentive", detail: "ডিলার ও SR দুই ভিত্তিতে আলাদা হিসাব", release: "Release 2" },
   { name: "Commission Collection", detail: "Claim, approval, partial collection ও outstanding", release: "Release 3" },
   { name: "Reports ও Reconciliation", detail: "Daily/weekly/monthly লাভ, ledger মিলিয়ে দেখা", release: "Release 4" },
@@ -55,6 +55,7 @@ export default function HomePage() {
           <Link href="/sales" className="secondary">বিক্রয় তালিকা</Link>
           <Link href="/entry" className="secondary">Entry / Master</Link>
           <Link href="/inventory" className="secondary">Inventory (IMEI)</Link>
+          <Link href="/sr-retailer" className="secondary">SR ও Retailer</Link>
         </div>
       </header>
 
