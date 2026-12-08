@@ -62,3 +62,87 @@ section h2 { font-size: 22px; margin: 0 0 16px; }
 .status.todo { color: var(--muted); }
 ol.steps { line-height: 2; padding-left: 22px; }
 footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+
+/* Navigation shell */
+.topnav {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+}
+.topnav .brand { font-weight: 800; font-size: 20px; color: var(--accent); text-decoration: none; }
+.navlinks { display: flex; gap: 6px; flex-wrap: wrap; }
+.navlink {
+  color: var(--text); text-decoration: none; padding: 7px 12px;
+  border-radius: 999px; font-size: 14px; font-weight: 600;
+}
+.navlink:hover { background: var(--accent-soft); }
+.navlink.active { background: var(--accent); color: #fff; }
+
+/* Panels & forms */
+.panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px; margin-top: 22px;
+}
+.panel h2 { margin-top: 0; }
+.formgrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px; margin-bottom: 14px;
+}
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.field input, .field select {
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+  font: inherit; font-weight: 400; background: #fff; color: var(--text);
+  width: 100%;
+}
+.field input:focus, .field select:focus {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+.field.checkbox { flex-direction: row; align-items: center; gap: 10px; padding-top: 24px; }
+.field.checkbox input { width: auto; }
+.hint { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+button.primary {
+  background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+  padding: 11px 20px; font: inherit; font-weight: 700; cursor: pointer;
+}
+button.primary:hover { filter: brightness(1.08); }
+button.ghost {
+  background: transparent; border: 1px solid var(--border); color: var(--muted);
+  border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  white-space: nowrap;
+}
+.errors {
+  background: #fdecec; border: 1px solid #e5a3a3; border-radius: 10px;
+  padding: 10px 16px; margin: 12px 0; color: #7a1f1f;
+}
+.errors p { margin: 4px 0; }
+.success { color: var(--accent); font-weight: 600; }
+
+/* Profit preview */
+table.breakdown { width: 100%; border-collapse: collapse; margin: 12px 0; }
+table.breakdown td { padding: 8px 4px; border-bottom: 1px solid var(--border); }
+table.breakdown td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.breakdown tr.total td { font-weight: 800; font-size: 17px; border-bottom: 0; }
+
+/* Draft lists */
+ul.draftlist { list-style: none; margin: 14px 0 0; padding: 0; }
+ul.draftlist li {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+  padding: 12px 0; border-top: 1px solid var(--border); line-height: 1.6;
+}
+
+/* Home quick links */
+.quicklinks { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.quicklinks a {
+  background: var(--accent); color: #fff; text-decoration: none; font-weight: 700;
+  padding: 11px 18px; border-radius: 10px;
+}
+.quicklinks a.secondary { background: var(--accent-soft); color: var(--accent); }
+
+@media (max-width: 560px) {
+  main { padding: 18px 12px 48px; }
+  header.hero, .panel { padding: 16px; }
+  .formgrid { grid-template-columns: 1fr; }
+  .field.checkbox { padding-top: 0; }
+  button.primary { width: 100%; }
+}

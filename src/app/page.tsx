@@ -1,11 +1,12 @@
+import Link from "next/link";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 
 const modules: { name: string; detail: string; release: string; done?: boolean }[] = [
-  { name: "Branch ও Sales Channel", detail: "একাধিক ব্রাঞ্চ ও সব ধরনের বিক্রয় চ্যানেল", release: "Release 1" },
-  { name: "Brand, Product ও IMEI Inventory", detail: "প্রতিটি ফোন নির্দিষ্ট IMEI দিয়ে ট্র্যাক", release: "Release 1" },
-  { name: "Commission Rules", detail: "মাসে মাসে বদলানো রেট, effective-date ও version", release: "Release 1" },
-  { name: "Offers ও Discount Split", detail: "ব্র্যান্ড ও ডিলারের খরচ ভাগ, stacking নিয়ম", release: "Release 1" },
-  { name: "Sales POS ও Profit Snapshot", detail: "Manual বিক্রয়মূল্য, automatic কমিশন ও লাভ", release: "Release 1" },
+  { name: "Branch ও Sales Channel", detail: "একাধিক ব্রাঞ্চ ও সব ধরনের বিক্রয় চ্যানেল", release: "Release 1", done: true },
+  { name: "Brand, Product ও IMEI Inventory", detail: "প্রতিটি ফোন নির্দিষ্ট IMEI দিয়ে ট্র্যাক", release: "Release 1", done: true },
+  { name: "Commission Rules", detail: "মাসে মাসে বদলানো রেট, effective-date ও version", release: "Release 1", done: true },
+  { name: "Offers ও Discount Split", detail: "ব্র্যান্ড ও ডিলারের খরচ ভাগ, stacking নিয়ম", release: "Release 1", done: true },
+  { name: "Sales POS ও Profit Snapshot", detail: "Manual বিক্রয়মূল্য, automatic কমিশন ও লাভ", release: "Release 1", done: true },
   { name: "লাভের হিসাব (Core Library)", detail: "Integer paisa হিসাব, Pending Commission, আর্থিক test সহ", release: "Release 1", done: true },
   { name: "SR ও Retailer", detail: "ব্র্যান্ড/মডেলভিত্তিক SR কমিশন, রিটেইলার মার্জিনের দুই পদ্ধতি", release: "Release 2" },
   { name: "Target Incentive", detail: "ডিলার ও SR দুই ভিত্তিতে আলাদা হিসাব", release: "Release 2" },
@@ -17,7 +18,7 @@ export default function HomePage() {
   return (
     <main>
       <header className="hero">
-        <span className="badge">Release 1 — Foundation</span>
+        <span className="badge">Release 1 — UI তৈরি, database সংযোগ বাকি</span>
         <h1>Dealer360</h1>
         <p>
           মোবাইল ডিলার হাউসের IMEI-ভিত্তিক Dealer Management ও Profit
@@ -26,11 +27,17 @@ export default function HomePage() {
           সব একই হিসাবের ধারায়।
         </p>
         <div className="notice">
-          এটি প্রাথমিক কাঠামো। এখানে কোনো আসল ব্যবসায়িক ডেটা নেই এবং কোনো
-          নমুনা সংখ্যাকে আসল হিসেবে দেখানো হচ্ছে না।{" "}
+          POS ও Entry পেজের UI তৈরি। Supabase সংযুক্ত না হওয়ায় এখনকার সব entry
+          শুধু এই ব্রাউজারে খসড়া (draft) হিসেবে থাকে — database-এ সংরক্ষিত নয়।
+          কোনো নমুনা সংখ্যাকে আসল হিসেবে দেখানো হচ্ছে না।{" "}
           {isSupabaseConfigured
             ? "Supabase সংযোগ কনফিগার করা আছে।"
             : "Supabase এখনো কনফিগার করা হয়নি — .env.example দেখে .env.local তৈরি করতে হবে।"}
+        </div>
+        <div className="quicklinks">
+          <Link href="/pos">POS বিক্রয় খুলুন</Link>
+          <Link href="/entry" className="secondary">Entry / Master</Link>
+          <Link href="/inventory" className="secondary">Inventory (IMEI)</Link>
         </div>
       </header>
 
@@ -41,7 +48,7 @@ export default function HomePage() {
             <article className="card" key={m.name}>
               <span className={m.done ? "status" : "status todo"}>
                 {m.release}
-                {m.done ? " · তৈরি" : " · পরিকল্পনায়"}
+                {m.done ? " · UI তৈরি" : " · পরিকল্পনায়"}
               </span>
               <h3>{m.name}</h3>
               <p>{m.detail}</p>
