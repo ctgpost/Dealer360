@@ -1,0 +1,70 @@
+import { isSupabaseConfigured } from "@/lib/supabase/client";
+
+const modules: { name: string; detail: string; release: string; done?: boolean }[] = [
+  { name: "Branch ও Sales Channel", detail: "একাধিক ব্রাঞ্চ ও সব ধরনের বিক্রয় চ্যানেল", release: "Release 1" },
+  { name: "Brand, Product ও IMEI Inventory", detail: "প্রতিটি ফোন নির্দিষ্ট IMEI দিয়ে ট্র্যাক", release: "Release 1" },
+  { name: "Commission Rules", detail: "মাসে মাসে বদলানো রেট, effective-date ও version", release: "Release 1" },
+  { name: "Offers ও Discount Split", detail: "ব্র্যান্ড ও ডিলারের খরচ ভাগ, stacking নিয়ম", release: "Release 1" },
+  { name: "Sales POS ও Profit Snapshot", detail: "Manual বিক্রয়মূল্য, automatic কমিশন ও লাভ", release: "Release 1" },
+  { name: "লাভের হিসাব (Core Library)", detail: "Integer paisa হিসাব, Pending Commission, আর্থিক test সহ", release: "Release 1", done: true },
+  { name: "SR ও Retailer", detail: "ব্র্যান্ড/মডেলভিত্তিক SR কমিশন, রিটেইলার মার্জিনের দুই পদ্ধতি", release: "Release 2" },
+  { name: "Target Incentive", detail: "ডিলার ও SR দুই ভিত্তিতে আলাদা হিসাব", release: "Release 2" },
+  { name: "Commission Collection", detail: "Claim, approval, partial collection ও outstanding", release: "Release 3" },
+  { name: "Reports ও Reconciliation", detail: "Daily/weekly/monthly লাভ, ledger মিলিয়ে দেখা", release: "Release 4" },
+];
+
+export default function HomePage() {
+  return (
+    <main>
+      <header className="hero">
+        <span className="badge">Release 1 — Foundation</span>
+        <h1>Dealer360</h1>
+        <p>
+          মোবাইল ডিলার হাউসের IMEI-ভিত্তিক Dealer Management ও Profit
+          Intelligence সিস্টেম। প্রতিটি ফোনের বিক্রয়, ব্র্যান্ড কমিশন, অফারের
+          খরচ, SR কমিশন, রিটেইলার মার্জিন, টার্গেট ইনসেনটিভ ও প্রকৃত লাভ —
+          সব একই হিসাবের ধারায়।
+        </p>
+        <div className="notice">
+          এটি প্রাথমিক কাঠামো। এখানে কোনো আসল ব্যবসায়িক ডেটা নেই এবং কোনো
+          নমুনা সংখ্যাকে আসল হিসেবে দেখানো হচ্ছে না।{" "}
+          {isSupabaseConfigured
+            ? "Supabase সংযোগ কনফিগার করা আছে।"
+            : "Supabase এখনো কনফিগার করা হয়নি — .env.example দেখে .env.local তৈরি করতে হবে।"}
+        </div>
+      </header>
+
+      <section>
+        <h2>মূল মডিউল ও অবস্থা</h2>
+        <div className="grid">
+          {modules.map((m) => (
+            <article className="card" key={m.name}>
+              <span className={m.done ? "status" : "status todo"}>
+                {m.release}
+                {m.done ? " · তৈরি" : " · পরিকল্পনায়"}
+              </span>
+              <h3>{m.name}</h3>
+              <p>{m.detail}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2>হিসাবের মূল নিয়ম</h2>
+        <ol className="steps">
+          <li>বিক্রয়মূল্য manual, কমিশন ও লাভের হিসাব automatic।</li>
+          <li>Rule না পাওয়া গেলে Pending Commission — অনুমান করে শূন্য নয়।</li>
+          <li>ডিসকাউন্টে ডিলারের অংশ দুইবার কাটা হবে না।</li>
+          <li>পুরোনো বিক্রয়ের snapshot নতুন রেটে বদলাবে না।</li>
+          <li>Return-এ পুরোনো entry মুছবে না, reversal entry হবে।</li>
+        </ol>
+      </section>
+
+      <footer>
+        বিস্তারিত: docs/01-prd.md · docs/02-accounting-rules.md ·
+        docs/03-release-plan.md
+      </footer>
+    </main>
+  );
+}

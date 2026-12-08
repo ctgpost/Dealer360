@@ -34,4 +34,14 @@
 
 ## অবস্থা
 
-ভিত্তি ডকুমেন্ট তৈরি। Release 1 (Foundation ও Sales Profit) বাস্তবায়নের আগে খোলা সিদ্ধান্তগুলো নিশ্চিত করতে হবে।
+Release 1 foundation শুরু হয়েছে (Next.js + Supabase): Bengali dashboard কাঠামো, integer-paisa profit calculation library ও আর্থিক test, এবং core database migration তৈরি। আসল ব্যবসায়িক ডেটা এখনো যোগ হয়নি; খোলা সিদ্ধান্তগুলো docs/04-open-decisions.md-তে আছে।
+
+## চালানো
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+Supabase সংযোগের জন্য `.env.example` দেখে `.env.local` তৈরি করুন। আসল key কখনো commit করবেন না।
