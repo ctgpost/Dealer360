@@ -10,6 +10,10 @@ const links = [
   { href: "/entry", label: "Entry / Master" },
   { href: "/inventory", label: "Inventory (IMEI)" },
   { href: "/sr-retailer", label: "SR ও Retailer" },
+  { href: "/targets", label: "টার্গেট" },
+  { href: "/collection", label: "কালেকশন" },
+  { href: "/returns", label: "Return" },
+  { href: "/reports", label: "রিপোর্ট" },
 ];
 
 export default function Nav() {

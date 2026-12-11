@@ -32,9 +32,36 @@
 - [Release পরিকল্পনা](docs/03-release-plan.md)
 - [খোলা সিদ্ধান্ত ও প্রয়োজনীয় তথ্য](docs/04-open-decisions.md)
 
-## অবস্থা
+## বর্তমান ফিচার (খসড়া মোড)
 
-Release 1 foundation শুরু হয়েছে (Next.js + Supabase): Bengali dashboard কাঠামো, integer-paisa profit calculation library ও আর্থিক test, এবং core database migration তৈরি। আসল ব্যবসায়িক ডেটা এখনো যোগ হয়নি; খোলা সিদ্ধান্তগুলো docs/04-open-decisions.md-তে আছে।
+সব স্ক্রিনের UI তৈরি, কিন্তু **Supabase এখনো সংযুক্ত নয়** — সব ডেটা
+ব্রাউজারের localStorage-এ খসড়া (draft) হিসেবে থাকে, database-এ পোস্ট
+করা হিসাব নয়। কোনো নমুনা ডেটা আসল হিসেবে দেখানো হয় না।
+
+- **Dashboard** — খসড়া বিক্রয় থেকে আজকের/মোট বিক্রয়, unit, accrued লাভ,
+  Pending Commission কার্ড
+- **POS বিক্রয়** — IMEI, master dropdown, manual নেট মূল্য, discount split,
+  live লাভ preview ও breakdown, Pending Commission সতর্কতা
+- **বিক্রয় তালিকা** — খোঁজ/ফিল্টার (তারিখ, branch, channel, SR, brand),
+  বিস্তারিত breakdown
+- **Entry / Master** — Branch, Channel, Brand, Product/Model, IMEI
+  Inventory, Commission Rule, Offer
+- **Inventory (IMEI)** — খসড়া IMEI তালিকা ও বিক্রয়ের অবস্থা
+- **SR ও Retailer** — SR, brand/model-ভিত্তিক SR commission rule, retailer,
+  SR পারফরম্যান্স, রিটেইলার মার্জিনের দুই পদ্ধতির calculator
+- **টার্গেট ইনসেনটিভ** — Dealer/SR scheme, slab (cumulative/slab-wise),
+  achievement, shortfall, টার্গেট ছাড়া ও সম্ভাব্য টার্গেটসহ লাভ
+- **কমিশন কালেকশন** — brand receivable, unclaimed সতর্কতা, claim,
+  approval/rejection, partial collection, outstanding, duplicate payment রোধ
+- **Return / Exchange** — মূল বিক্রয় ধরে reversal হিসাব, SR commission
+  reversal; পুরোনো entry মোছা নয়
+- **রিপোর্ট** — daily/weekly/monthly সারাংশ, brand/model/branch/channel/SR
+  অনুযায়ী লাভ, commission accrued বনাম collected, CSV export,
+  reconciliation চেক
+
+হিসাবের ইঞ্জিন integer paisa-তে চলে এবং আর্থিক test দিয়ে যাচাই করা।
+Database schema-র migration `supabase/migrations/`-এ তৈরি আছে; Supabase
+project সংযোগের পর draft store বদলে database বসানো হবে।
 
 ## চালানো
 
